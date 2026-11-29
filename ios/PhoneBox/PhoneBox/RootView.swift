@@ -37,21 +37,7 @@ private struct PanelScreen: View {
     @StateObject private var usbStatus = USBStatus()
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack {
-                Spacer(minLength: 0)
-                Button {
-                    showingOptions = true
-                } label: {
-                    Image(systemName: "ellipsis.circle")
-                        .font(.system(size: 19))
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .accessibilityLabel("Paired computers")
-            }
-            .padding(.horizontal, 4)
-            .background(.bar)
+        ZStack(alignment: .topTrailing) {
             // A new identity builds the panel again with a fresh client and USB link: switching computers (a page with
             // that computer's layout), pairing or forgetting one (the others to ask), pairing the same computer again
             // (new addresses or token), or a new pick (the computer to go back to, even when the pick is the computer
@@ -59,6 +45,15 @@ private struct PanelScreen: View {
             PanelBody(computer: computer, others: pairing.others, preferred: pairing.pickElsewhere, status: usbStatus)
                 .id(PanelIdentity(shown: computer, pick: pairing.preferredID, paired: pairing.computers))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+            // No visible toolbar: an invisible 44 pt button in the top-right corner opens the options sheet.
+            Button {
+                showingOptions = true
+            } label: {
+                Color.clear
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel("Paired computers")
         }
         .sheet(isPresented: $showingOptions) {
             ComputerOptionsView(computer: computer, usb: usbStatus)
